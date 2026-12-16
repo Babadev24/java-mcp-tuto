@@ -1,0 +1,81 @@
+### List the tools discovered on both MCP servers (SSE + stdio)
+GET http://localhost:8090/tools
+
+### SSE server tool: get_student_profile
+GET http://localhost:8090/chat?question=Give me the profile of student S1001
+
+### SSE server tool: get_student_grades
+GET http://localhost:8090/chat?question=What are the grades of student S1002?
+
+### SSE server tool: get_student_courses
+GET http://localhost:8090/chat?question=Which courses is S1003 enrolled in, and who teaches them?
+
+### stdio server tool: calculate_average
+GET http://localhost:8090/chat?question=What is the average of 92, 85 and 88?
+
+### stdio server tool: score_to_letter_grade
+GET http://localhost:8090/chat?question=Which letter grade is a score of 87?
+
+### Both servers in one question: grades (SSE) then average + letter (stdio)
+GET http://localhost:8090/chat?question=Fetch the grades of S1001, compute their average and give the matching letter grade
+
+### Compare students: several SSE calls, then stdio calculations
+GET http://localhost:8090/chat?question=Who has the best average between S1001, S1002 and S1003?
+
+### Error case: unknown student (the tool error is reported by the model)
+GET http://localhost:8090/chat?question=Give me the profile of student S9999
+
+### Error case: blank question returns 400
+GET http://localhost:8090/chat?question=
+
+### ---- Student data & report cards (stdio server: StudentReportTools) ----
+
+### Report card: grades come from the SSE server, the file is written by the stdio server (workspace/reports/report-S1001.md)
+GET http://localhost:8090/chat?question=Generate the report card of student S1001
+
+### CSV export (workspace/exports/S1002-grades.csv)
+GET http://localhost:8090/chat?question=Export the grades of S1002 to a CSV file
+
+### CSV import: workspace/imports/S2001-grades.csv ships with the repo (a course name contains a comma)
+GET http://localhost:8090/chat?question=Import the file S2001-grades.csv and tell me the average and letter grade
+
+### Import + report card in one question (S2001 is not known by the SSE server, so give the name yourself)
+GET http://localhost:8090/chat?question=Import S2001-grades.csv and generate a report card for student S2001 named Jane Doe, Physics program, year 1
+
+### Ranking of all students (3 SSE calls, then rank_students)
+GET http://localhost:8090/chat?question=Rank S1001, S1002 and S1003 by average and give the class statistics
+
+### Full scenario: profiles + grades (SSE) -> ranking + one report card per student (stdio)
+GET http://localhost:8090/chat?question=For S1001, S1002 and S1003, rank them by average and generate a report card for each
+
+### What has been generated so far?
+GET http://localhost:8090/chat?question=List the generated files
+
+### Error case: path traversal is refused by the tool
+GET http://localhost:8090/chat?question=Import the file ../secrets.csv
+
+### ---- Existing MCP servers from mcp-servers.json ----
+
+### GitHub: who am I? (needs GITHUB_PERSONAL_ACCESS_TOKEN)
+GET http://localhost:8090/chat?question=Which GitHub account am I using?
+
+### GitHub: search repositories
+GET http://localhost:8090/chat?question=Search GitHub for the 3 most popular repositories about the Model Context Protocol and describe them
+
+### GitHub: repository content (public repo, read-only)
+GET http://localhost:8090/chat?question=In the GitHub repository github/github-mcp-server, show me the beginning of the README
+
+### GitHub: issues
+GET http://localhost:8090/chat?question=List the 5 latest open issues of the repository Babadev24/java-mcp-tuto
+
+### Filesystem: browse the workspace
+GET http://localhost:8090/chat?question=List the files and folders in the workspace directory
+
+### Filesystem: read a CSV shipped with the repo
+GET http://localhost:8090/chat?question=Read the file imports/S2001-grades.csv in the workspace and summarize it
+
+### Cross-server: SSE (grades) -> stdio (report card) -> filesystem (read it back)
+GET http://localhost:8090/chat?question=Generate the report card of S1001, then read the generated file and tell me its mention
+
+### Cross-server: report card (stdio) -> GitHub (is there already an issue about it?)
+GET http://localhost:8090/chat?question=Generate the report card of S1002 and search the issues of Babadev24/java-mcp-tuto mentioning S1002
