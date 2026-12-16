@@ -20,6 +20,7 @@
 
     <modules>
         <module>mcp-server</module>
+        <module>mcp-server-stdio</module>
         <module>mcp-client</module>
     </modules>
 
