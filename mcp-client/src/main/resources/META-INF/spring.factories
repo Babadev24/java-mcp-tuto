@@ -1,0 +1,2 @@
+org.springframework.context.ApplicationListener=dev.ndione.mcpclient.config.ClaudeKeyStartupCheck
+org.springframework.boot.diagnostics.FailureAnalyzer=dev.ndione.mcpclient.config.MissingClaudeKeyFailureAnalyzer
